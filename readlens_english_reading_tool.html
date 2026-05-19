@@ -1,0 +1,455 @@
+
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:var(--color-background-primary);
+  --surface:var(--color-background-secondary);
+  --surface2:var(--color-background-tertiary);
+  --border:var(--color-border-tertiary);
+  --border2:var(--color-border-secondary);
+  --text:var(--color-text-primary);
+  --text-dim:var(--color-text-secondary);
+  --text-muted:var(--color-text-tertiary);
+  --accent:#b5722a;
+  --accent-lt:#8f5518;
+  --accent-bg:rgba(181,114,42,.12);
+  --accent-vis:rgba(181,114,42,.06);
+  --r:8px;
+}
+body{font-family:'Lora',Georgia,serif;color:var(--text);background:transparent}
+
+h2.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+
+.logo{font-family:'Cormorant Garamond',Georgia,serif;font-weight:300;font-size:1.75rem;letter-spacing:.03em;color:var(--text)}
+.logo em{font-style:normal;color:var(--accent)}
+.tagline{font-size:.65rem;color:var(--text-muted);letter-spacing:.12em;text-transform:uppercase;font-family:system-ui,sans-serif;margin-top:.1rem}
+
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.25rem;border-bottom:.5px solid var(--border);gap:.75rem}
+.hdr-left{display:flex;flex-direction:column}
+.hdr-right{display:flex;align-items:center;gap:.5rem;flex-shrink:0}
+
+.btn-pill{background:transparent;border:.5px solid var(--border2);border-radius:2rem;color:var(--text-muted);font-family:system-ui,sans-serif;font-size:.72rem;letter-spacing:.06em;cursor:pointer;padding:.28rem .8rem;display:none;align-items:center;gap:.35rem;white-space:nowrap;transition:border-color .2s,color .2s}
+.btn-pill:hover{border-color:var(--accent);color:var(--accent)}
+.btn-pill.vis{display:flex}
+.badge{background:var(--accent);color:#fff;border-radius:999px;font-size:.6rem;padding:0 .35rem;line-height:1.5;display:none}
+.badge.show{display:inline-block}
+
+.btn-theme{background:transparent;border:.5px solid var(--border2);border-radius:2rem;color:var(--text-muted);cursor:pointer;padding:.28rem .8rem;font-size:.72rem;font-family:system-ui,sans-serif;letter-spacing:.05em;display:flex;align-items:center;gap:.4rem;transition:border-color .2s,color .2s;white-space:nowrap}
+.btn-theme:hover{border-color:var(--accent);color:var(--accent)}
+
+.main{padding:2rem 1.25rem;max-width:760px;margin:0 auto}
+.label{font-size:.65rem;letter-spacing:.14em;text-transform:uppercase;color:var(--text-muted);font-family:system-ui,sans-serif;margin-bottom:.5rem}
+
+textarea{width:100%;min-height:200px;background:var(--surface);border:.5px solid var(--border);border-radius:var(--r);color:var(--text);font-family:'Lora',Georgia,serif;font-size:1rem;line-height:1.8;padding:1rem 1.25rem;resize:vertical;outline:none;transition:border-color .2s}
+textarea::placeholder{color:var(--text-muted);font-style:italic}
+textarea:focus{border-color:var(--border2)}
+
+.input-footer{display:flex;align-items:center;justify-content:space-between;margin-top:.75rem}
+.wc{font-size:.73rem;color:var(--text-muted);font-family:system-ui,sans-serif}
+
+.btn-primary{background:var(--accent);color:#fff;border:none;border-radius:var(--r);padding:.6rem 1.75rem;font-family:'Cormorant Garamond',Georgia,serif;font-size:1.05rem;font-weight:600;letter-spacing:.04em;cursor:pointer;transition:background .2s,opacity .2s}
+.btn-primary:hover{background:var(--accent-lt)}
+.btn-primary:disabled{opacity:.35;cursor:not-allowed}
+
+.info-banner{background:var(--accent-bg);border:.5px solid rgba(181,114,42,.3);border-radius:var(--r);padding:.75rem 1rem;font-size:.8rem;font-family:system-ui,sans-serif;color:var(--text-dim);display:flex;align-items:center;gap:.5rem;line-height:1.5;margin-bottom:1rem}
+
+.error-box{margin-top:.75rem}
+.error{background:rgba(180,60,60,.1);border:.5px solid rgba(180,60,60,.3);border-radius:var(--r);padding:.8rem 1rem;color:#c08888;font-size:.85rem;font-family:system-ui,sans-serif;line-height:1.6}
+
+#output-view{display:none}
+.out-header{display:flex;align-items:center;justify-content:space-between;padding-bottom:.8rem;border-bottom:.5px solid var(--border);margin-bottom:1rem}
+.hint{font-size:.7rem;color:var(--text-muted);font-family:system-ui,sans-serif;letter-spacing:.05em;display:flex;align-items:center;gap:.4rem}
+.hint::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);opacity:.7}
+.btn-ghost{background:transparent;border:.5px solid var(--border2);color:var(--text-dim);border-radius:var(--r);padding:.38rem .9rem;font-size:.76rem;font-family:system-ui,sans-serif;letter-spacing:.05em;cursor:pointer;transition:border-color .2s,color .2s}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+
+#reading-text{font-family:'Lora',Georgia,serif;font-size:1.08rem;line-height:2.1;color:var(--text);word-break:break-word;padding-top:.25rem}
+.text-section{display:none}
+.text-section.active{display:block}
+
+.chunk-loading{display:inline-flex;align-items:center;gap:.4rem;font-size:.7rem;color:var(--text-muted);font-family:system-ui,sans-serif;letter-spacing:.06em;margin-top:.5rem;opacity:1;transition:opacity .4s}
+.chunk-loading.done{opacity:0}
+.spinner{width:9px;height:9px;border:1.5px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.tok{position:relative;cursor:pointer;border-radius:3px;padding:1px 2px;margin:0 -2px;text-decoration-line:underline;text-decoration-style:dotted;text-decoration-color:transparent;text-underline-offset:3px;transition:background .15s,color .15s,text-decoration-color .15s}
+.tok:hover{background:var(--accent-bg);color:var(--accent-lt);text-decoration-color:var(--accent)}
+.tok.visited{background:var(--accent-vis)}
+.tok.active{background:var(--accent-bg);color:var(--accent-lt);text-decoration-color:var(--accent)}
+
+#tt{position:absolute;z-index:999;background:var(--surface);border:.5px solid var(--border2);border-radius:var(--r);padding:.55rem .9rem;box-shadow:0 8px 32px rgba(0,0,0,.35);pointer-events:none;max-width:240px;opacity:0;transform:translateY(5px);transition:opacity .14s,transform .14s;display:none}
+#tt.show{opacity:1;transform:translateY(0);display:block}
+#tt-word{font-size:.76rem;font-style:italic;color:var(--text-muted);margin-bottom:.15rem;font-family:'Lora',serif}
+#tt-meaning{font-size:.98rem;font-weight:500;color:var(--text);font-family:'Lora',serif}
+#tt-arrow{position:absolute;width:8px;height:8px;background:var(--surface);border-right:.5px solid var(--border2);border-bottom:.5px solid var(--border2)}
+#tt-arrow.up{bottom:-5px;transform:translateX(-50%) rotate(45deg)}
+#tt-arrow.down{top:-5px;transform:translateX(-50%) rotate(-135deg)}
+
+.append-panel{background:var(--surface);border:.5px solid var(--border);border-radius:var(--r);padding:1rem;margin-bottom:.75rem;display:none}
+.append-panel.open{display:block}
+.append-footer{display:flex;align-items:center;justify-content:space-between;margin-top:.6rem}
+.btn-append{background:var(--accent);color:#fff;border:none;border-radius:var(--r);padding:.42rem 1.2rem;font-family:'Cormorant Garamond',Georgia,serif;font-size:.96rem;font-weight:600;cursor:pointer;transition:background .2s,opacity .2s}
+.btn-append:hover{background:var(--accent-lt)}
+.btn-append:disabled{opacity:.35;cursor:not-allowed}
+.append-status{font-size:.7rem;color:var(--text-muted);font-family:system-ui,sans-serif}
+
+.history-panel{background:var(--surface);border:.5px solid var(--border);border-radius:var(--r);padding:.75rem;margin-bottom:.75rem;display:none}
+.history-panel.open{display:block}
+.history-panel-title{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);font-family:system-ui,sans-serif;margin-bottom:.5rem}
+.history-list{display:flex;flex-direction:column;gap:.35rem}
+.hc{background:var(--bg);border:.5px solid var(--border);border-radius:var(--r);padding:.5rem .8rem;cursor:pointer;transition:border-color .2s,background .2s}
+.hc:hover{border-color:var(--accent);background:var(--accent-vis)}
+.hc.active{border-color:var(--accent);background:var(--accent-bg)}
+.hc-label{font-family:'Cormorant Garamond',Georgia,serif;font-size:.92rem;font-weight:600;color:var(--text);margin-bottom:.1rem}
+.hc-preview{font-size:.67rem;color:var(--text-muted);font-family:system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Lora:ital,wght@0,400;0,500;1,400&display=swap');
+</style>
+
+<h2 class="sr-only">ReadLens — English reading assistant that translates words on click into Vietnamese</h2>
+
+<div class="hdr">
+  <div class="hdr-left">
+    <div class="logo">Read<em>Lens</em></div>
+    <div class="tagline">English Reading Assistant</div>
+  </div>
+  <div class="hdr-right">
+    <button class="btn-pill" id="btn-append-toggle" onclick="toggleAppend()">▶ Thêm văn bản</button>
+    <button class="btn-pill" id="btn-hist-toggle" onclick="toggleHistory()">☰ Lịch sử <span class="badge" id="hist-badge">0</span></button>
+  </div>
+</div>
+
+<div class="main">
+  <div id="input-view">
+    <div class="info-banner">
+      <span>✦</span>
+      Powered by <strong>Claude AI</strong> — Click vào từ bất kỳ để xem nghĩa tiếng Việt.
+    </div>
+    <div>
+      <div class="label">Paste your English text</div>
+      <textarea id="txt" placeholder="Paste any English article, paragraph, or passage here…"></textarea>
+    </div>
+    <div class="input-footer">
+      <span class="wc" id="wc">0 words</span>
+      <button class="btn-primary" id="btn-analyze" onclick="onAnalyze()">Analyze Text →</button>
+    </div>
+    <div class="error-box" id="err-box"></div>
+  </div>
+
+  <div id="output-view">
+    <div class="append-panel" id="append-panel">
+      <div class="label">Thêm văn bản mới</div>
+      <textarea id="append-txt" style="min-height:100px" placeholder="Dán văn bản tiếp theo vào đây…"></textarea>
+      <div class="append-footer">
+        <span class="append-status" id="append-status"></span>
+        <button class="btn-append" id="btn-do-append" onclick="onAppend()">Tải thêm →</button>
+      </div>
+    </div>
+
+    <div class="history-panel" id="history-panel">
+      <div class="history-panel-title">Lịch sử văn bản</div>
+      <div class="history-list" id="hist-list"></div>
+    </div>
+
+    <div class="out-header">
+      <span class="hint">Click any word or phrase to see its meaning</span>
+      <button class="btn-ghost" onclick="onReset()">← New Text</button>
+    </div>
+    <div id="reading-text"></div>
+  </div>
+</div>
+
+<div id="tt"><div id="tt-word"></div><div id="tt-meaning"></div><div id="tt-arrow" class="up"></div></div>
+
+<script>
+const WORDS_PER_CHUNK = 120;
+const CLAUDE_MODEL    = 'claude-sonnet-4-20250514';
+const CLAUDE_API      = 'https://api.anthropic.com/v1/messages';
+
+const txtEl = document.getElementById('txt');
+txtEl.addEventListener('input', () => {
+  const wc = txtEl.value.trim().split(/\s+/).filter(Boolean).length;
+  document.getElementById('wc').textContent = wc ? `${wc} words` : '0 words';
+});
+
+let textHistory = [], sectionCounter = 0, activeSection = null;
+let appendOpen = false, histOpen = false;
+
+function showView(id) {
+  document.getElementById('input-view').style.display  = id === 'input-view'  ? 'block' : 'none';
+  document.getElementById('output-view').style.display = id === 'output-view' ? 'block' : 'none';
+  const inOut = id === 'output-view';
+  document.getElementById('btn-append-toggle').classList.toggle('vis', inOut);
+  document.getElementById('btn-hist-toggle').classList.toggle('vis', inOut);
+}
+
+function showErr(msg) {
+  document.getElementById('err-box').innerHTML = `<div class="error">${msg}</div>`;
+}
+
+function onReset() {
+  textHistory = []; sectionCounter = 0; activeSection = null;
+  document.getElementById('reading-text').innerHTML = '';
+  appendOpen = false; histOpen = false;
+  document.getElementById('append-panel').classList.remove('open');
+  document.getElementById('history-panel').classList.remove('open');
+  updateHistoryUI();
+  showView('input-view');
+}
+
+function toggleAppend() {
+  appendOpen = !appendOpen;
+  document.getElementById('append-panel').classList.toggle('open', appendOpen);
+  if (appendOpen) document.getElementById('append-txt').focus();
+}
+
+function toggleHistory() {
+  histOpen = !histOpen;
+  document.getElementById('history-panel').classList.toggle('open', histOpen);
+}
+
+function updateHistoryUI() {
+  const badge = document.getElementById('hist-badge');
+  badge.textContent = textHistory.length;
+  badge.classList.toggle('show', textHistory.length > 0);
+  const list = document.getElementById('hist-list');
+  list.innerHTML = '';
+  textHistory.forEach(entry => {
+    const card = document.createElement('div');
+    card.className = 'hc' + (entry.id === activeSection ? ' active' : '');
+    card.dataset.id = entry.id;
+    card.innerHTML = `<div class="hc-label">${entry.label}</div><div class="hc-preview">${entry.preview}…</div>`;
+    card.addEventListener('click', () => {
+      switchToSection(entry.id);
+      histOpen = false;
+      document.getElementById('history-panel').classList.remove('open');
+    });
+    list.appendChild(card);
+  });
+}
+
+function switchToSection(id) {
+  document.querySelectorAll('.text-section').forEach(el => el.classList.remove('active'));
+  const t = document.getElementById(id);
+  if (t) t.classList.add('active');
+  activeSection = id;
+  document.querySelectorAll('.hc').forEach(c => c.classList.toggle('active', c.dataset.id === id));
+}
+
+function splitChunks(text, n) {
+  const atoms = [];
+  for (const part of text.split(/(\n)/)) {
+    if (part === '\n') { atoms.push('\n'); continue; }
+    for (const w of part.split(/\s+/)) if (w) atoms.push(w);
+  }
+  const chunks = []; let cur = [], wc = 0;
+  for (const a of atoms) {
+    cur.push(a);
+    if (a !== '\n') wc++;
+    if ((wc >= n && /[.!?]["']?$/.test(a)) || wc >= n * 2) {
+      chunks.push(cur.filter(x => x !== '\n').join(' '));
+      cur = []; wc = 0;
+    }
+  }
+  if (cur.length) chunks.push(cur.filter(x => x !== '\n').join(' '));
+  return chunks;
+}
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+async function callClaude(chunkText, loadingEl = null) {
+  const prompt = `You are an English text tokenizer for Vietnamese learners.
+Split the text below into tokens:
+1. WORDS/PHRASES (clickable:true): single words or fixed multi-word units (phrasal verbs, idioms, named entities). Give concise Vietnamese meaning (1–6 words).
+2. PUNCTUATION (clickable:false): . , ! ? ; : " ' ( ) [ ] - — … / → meaning:""
+3. NEWLINES (clickable:false): → {"text":"\\n","meaning":"","clickable":false}
+4. No space tokens.
+Return ONLY raw JSON array, no fences:
+[{"text":"...","meaning":"...","clickable":true},...]
+Text:
+"""
+${chunkText}
+"""`;
+
+  const MAX_RETRIES = 4;
+  let attempt = 0;
+  while (true) {
+    let res;
+    try {
+      res = await fetch(CLAUDE_API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: CLAUDE_MODEL, max_tokens: 1000, messages: [{ role: 'user', content: prompt }] })
+      });
+    } catch(e) {
+      throw new Error('Không kết nối được API.');
+    }
+    if (res.status === 429) {
+      attempt++;
+      if (attempt > MAX_RETRIES) throw new Error('Vượt quá rate limit. Thử lại sau.');
+      const wait = Math.min(15 * attempt, 60);
+      for (let s = wait; s > 0; s--) {
+        if (loadingEl) loadingEl.innerHTML = `<div class="spinner"></div><span>Rate limit — chờ ${s}s…</span>`;
+        await sleep(1000);
+      }
+      continue;
+    }
+    if (!res.ok) {
+      const e = await res.json().catch(() => ({}));
+      throw new Error(e?.error?.message || `HTTP ${res.status}`);
+    }
+    const data = await res.json();
+    let raw = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+    let clean = raw.replace(/```(?:json)?/gi, '').trim();
+    clean = clean.replace(/"clickable:(true|false)/g, '"clickable":$1');
+    if (clean.includes('[') && !clean.trimEnd().endsWith(']')) {
+      const last = clean.lastIndexOf('}');
+      if (last !== -1) clean = clean.slice(0, last + 1) + ']';
+    }
+    try { return JSON.parse(clean); } catch(_) {}
+    const s = clean.indexOf('['), e2 = clean.lastIndexOf(']');
+    if (s !== -1 && e2 > s) { try { return JSON.parse(clean.slice(s, e2 + 1)); } catch(_) {} }
+    throw new Error('Không parse được JSON từ Claude.');
+  }
+}
+
+const CLOSE_BEFORE = /^[.,!?;:)\]}"»\u2019\u201d\u2026]|^'[a-z]/i;
+const OPEN_AFTER   = /^[(\[{"«\u2018\u201c]/;
+
+function appendTokens(container, beforeNode, tokens, prevTok) {
+  tokens.forEach(tok => {
+    if (tok.text === '\n') { container.insertBefore(document.createElement('br'), beforeNode); prevTok = tok; return; }
+    if (!tok.clickable) {
+      const sp = document.createElement('span'); sp.textContent = tok.text;
+      container.insertBefore(sp, beforeNode); prevTok = tok; return;
+    }
+    const addSpace = prevTok && prevTok.text !== '\n' && !CLOSE_BEFORE.test(tok.text) && !OPEN_AFTER.test(prevTok?.text ?? '');
+    if (addSpace) container.insertBefore(document.createTextNode(' '), beforeNode);
+    const sp = document.createElement('span');
+    sp.className = 'tok'; sp.textContent = tok.text; sp.dataset.meaning = tok.meaning;
+    sp.addEventListener('click', e => { e.stopPropagation(); showTooltip(sp, tok.text, tok.meaning); });
+    container.insertBefore(sp, beforeNode); prevTok = tok;
+  });
+  return prevTok;
+}
+
+async function loadSection(text, sectionEl, label) {
+  const loadingEl = document.createElement('div');
+  loadingEl.className = 'chunk-loading';
+  loadingEl.innerHTML = `<div class="spinner"></div><span>Đang tải ${label}…</span>`;
+  sectionEl.appendChild(loadingEl);
+
+  const chunks = splitChunks(text, WORDS_PER_CHUNK);
+  let prevTok = null;
+
+  for (let i = 0; i < chunks.length; i++) {
+    try {
+      loadingEl.innerHTML = `<div class="spinner"></div><span>Đang tải (${i+1}/${chunks.length})…</span>`;
+      const tokens = await callClaude(chunks[i], loadingEl);
+      prevTok = appendTokens(sectionEl, loadingEl, tokens, prevTok);
+    } catch(e) {
+      loadingEl.innerHTML = `<span style="color:#c08888">Lỗi chunk ${i+1}: ${e.message}</span>`;
+      setTimeout(() => loadingEl.remove(), 5000);
+      return;
+    }
+  }
+  loadingEl.classList.add('done');
+  setTimeout(() => loadingEl.remove(), 500);
+}
+
+async function onAnalyze() {
+  const text = txtEl.value.trim();
+  document.getElementById('err-box').innerHTML = '';
+  if (!text) return;
+
+  const btn = document.getElementById('btn-analyze');
+  btn.disabled = true;
+
+  textHistory = []; sectionCounter = 0; activeSection = null;
+  document.getElementById('reading-text').innerHTML = '';
+  updateHistoryUI();
+  showView('output-view');
+
+  const sectionEl = document.createElement('div');
+  sectionEl.className = 'text-section active';
+  sectionEl.id = 'sec-1';
+  document.getElementById('reading-text').appendChild(sectionEl);
+
+  textHistory.push({ id: 'sec-1', label: 'Văn bản 1', preview: text.replace(/\s+/g, ' ').slice(0, 60), sectionEl });
+  sectionCounter = 1;
+  activeSection = 'sec-1';
+  updateHistoryUI();
+
+  await loadSection(text, sectionEl, 'Văn bản 1');
+  btn.disabled = false;
+}
+
+async function onAppend() {
+  const txt = document.getElementById('append-txt').value.trim();
+  if (!txt) return;
+
+  const btn = document.getElementById('btn-do-append');
+  btn.disabled = true; btn.textContent = 'Đang tải…';
+
+  appendOpen = false;
+  document.getElementById('append-panel').classList.remove('open');
+
+  const container = document.getElementById('reading-text');
+  const newId = `sec-${sectionCounter + 1}`;
+  const sectionEl = document.createElement('div');
+  sectionEl.className = 'text-section'; sectionEl.id = newId;
+  container.appendChild(sectionEl);
+
+  sectionCounter++;
+  const label = `Văn bản ${sectionCounter}`;
+  textHistory.push({ id: newId, label, preview: txt.replace(/\s+/g, ' ').slice(0, 60), sectionEl });
+  updateHistoryUI();
+  switchToSection(newId);
+
+  await loadSection(txt, sectionEl, label);
+
+  document.getElementById('append-txt').value = '';
+  btn.disabled = false; btn.textContent = 'Tải thêm →';
+}
+
+const ttEl = document.getElementById('tt');
+const ttWord = document.getElementById('tt-word');
+const ttMeaning = document.getElementById('tt-meaning');
+const ttArrow = document.getElementById('tt-arrow');
+let activeEl = null;
+
+function showTooltip(el, word, meaning) {
+  if (activeEl && activeEl !== el) { activeEl.classList.remove('active'); activeEl.classList.add('visited'); }
+  activeEl = el; el.classList.add('active');
+  ttWord.textContent = word; ttMeaning.textContent = meaning || '—';
+  ttEl.classList.remove('show');
+  ttEl.style.visibility = 'hidden'; ttEl.style.display = 'block';
+
+  const scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
+  const er = el.getBoundingClientRect();
+  const tr = ttEl.getBoundingClientRect();
+  const gap = 10;
+  let top, arrowUp;
+
+  if (er.top - tr.height - gap > 0) { top = er.top + scrollTop - tr.height - gap; arrowUp = true; }
+  else { top = er.bottom + scrollTop + gap; arrowUp = false; }
+
+  let left = er.left + er.width / 2 - tr.width / 2;
+  const vw = document.documentElement.clientWidth;
+  left = Math.max(8, Math.min(left, vw - tr.width - 8));
+  ttEl.style.top = top + 'px'; ttEl.style.left = left + 'px';
+  const ax = er.left + er.width / 2 - left;
+  ttArrow.style.left = Math.max(12, Math.min(ax, tr.width - 12)) + 'px';
+  ttArrow.className = arrowUp ? 'up' : 'down';
+  ttEl.style.visibility = '';
+  requestAnimationFrame(() => ttEl.classList.add('show'));
+}
+
+function hideTooltip() {
+  ttEl.classList.remove('show');
+  if (activeEl) { activeEl.classList.remove('active'); activeEl = null; }
+}
+
+document.addEventListener('click', hideTooltip);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') hideTooltip(); });
+</script>
